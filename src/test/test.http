@@ -1,5 +1,114 @@
-### GET request to example server
-GET https://examples.http-client.intellij.net/get
-    ?generated-in=IntelliJ IDEA
+### ===== 用户模块 =====
 
-###
+### 1. 注册用户1
+POST http://localhost:8080/users/register
+Content-Type: application/json
+
+{"username": "user1", "password": "123456"}
+
+
+### 2. 注册用户2
+POST http://localhost:8080/users/register
+Content-Type: application/json
+
+{"username": "user2", "password": "123456"}
+
+
+### 3. 注册用户3
+POST http://localhost:8080/users/register
+Content-Type: application/json
+
+### 3. 注册用户4
+POST http://localhost:8080/users/register
+Content-Type: application/json
+
+{"username": "user4", "password": "123456"}
+
+
+### 4. 测试重复注册（应返回 Username already exists）
+POST http://localhost:8080/users/register
+Content-Type: application/json
+
+{"username": "user1", "password": "123456"}
+
+
+### 5. 登录 user1，拿到 Token
+POST http://localhost:8080/users/login
+Content-Type: application/json
+
+{"username": "user1", "password": "123456"}
+
+
+### 6. 登录密码错误（应返回 Invalid password）
+POST http://localhost:8080/users/login
+Content-Type: application/json
+
+{"username": "user1", "password": "wrongpassword"}
+
+
+### ===== 活动模块 =====
+
+### 7. 创建活动（需要 Token）
+POST http://localhost:8080/activity/create
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJ1c2VyMSIsInJvbGUiOiJTVFVERU5UIiwiaWF0IjoxNzcyNTcyNjM0LCJleHAiOjE3NzI2NTkwMzR9.hVP22ZgYVihf145-76tAZW1eQeCpjxqkKFj1R6bhcehG58rrkBP46J9mHlwf76YC
+
+{
+  "title": "Spring Workshop",
+  "description": "A spring boot workshop",
+  "totalSlots": 3,
+  "remainingSlots": 3,
+  "status": "OPEN"
+}
+
+### 8. 查询所有活动
+GET http://localhost:8080/activity/list
+Authorization: Bearer eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJ1c2VyMSIsInJvbGUiOiJTVFVERU5UIiwiaWF0IjoxNzcyNTcyNjM0LCJleHAiOjE3NzI2NTkwMzR9.hVP22ZgYVihf145-76tAZW1eQeCpjxqkKFj1R6bhcehG58rrkBP46J9mHlwf76YC
+
+
+### 9. 查询单个活动
+GET http://localhost:8080/activity/1
+Authorization: Bearer eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJ1c2VyMSIsInJvbGUiOiJTVFVERU5UIiwiaWF0IjoxNzcyNTcyNjM0LCJleHAiOjE3NzI2NTkwMzR9.hVP22ZgYVihf145-76tAZW1eQeCpjxqkKFj1R6bhcehG58rrkBP46J9mHlwf76YC
+
+
+### ===== Redis 初始化 =====
+
+### 10. 初始化所有活动库存到 Redis
+POST http://localhost:8080/booking/initAllRedis
+Authorization: Bearer eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJ1c2VyMSIsInJvbGUiOiJTVFVERU5UIiwiaWF0IjoxNzcyNTcyNjM0LCJleHAiOjE3NzI2NTkwMzR9.hVP22ZgYVihf145-76tAZW1eQeCpjxqkKFj1R6bhcehG58rrkBP46J9mHlwf76YC
+
+
+### ===== 抢名额模块 =====
+
+### 11. user1 抢名额（应成功）
+POST http://localhost:8080/booking/bookLua?userId=1&activityId=1
+Authorization: Bearer eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJ1c2VyMSIsInJvbGUiOiJTVFVERU5UIiwiaWF0IjoxNzcyNTcyNjM0LCJleHAiOjE3NzI2NTkwMzR9.hVP22ZgYVihf145-76tAZW1eQeCpjxqkKFj1R6bhcehG58rrkBP46J9mHlwf76YC
+
+
+### 12. user1 重复抢名额（应返回 User already booked this activity）
+POST http://localhost:8080/booking/bookLua?userId=1&activityId=1
+Authorization: eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJ1c2VyMSIsInJvbGUiOiJTVFVERU5UIiwiaWF0IjoxNzcyNTcyNjM0LCJleHAiOjE3NzI2NTkwMzR9.hVP22ZgYVihf145-76tAZW1eQeCpjxqkKFj1R6bhcehG58rrkBP46J9mHlwf76YC
+
+
+### 13. user2 抢名额（应成功）
+POST http://localhost:8080/booking/bookLua?userId=2&activityId=1
+Authorization: Bearer eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJ1c2VyMSIsInJvbGUiOiJTVFVERU5UIiwiaWF0IjoxNzcyNTcyNjM0LCJleHAiOjE3NzI2NTkwMzR9.hVP22ZgYVihf145-76tAZW1eQeCpjxqkKFj1R6bhcehG58rrkBP46J9mHlwf76YC
+
+
+### 14. user3 抢名额（应成功，此时库存耗尽）
+POST http://localhost:8080/booking/bookLua?userId=3&activityId=1
+Authorization: Bearer eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJ1c2VyMSIsInJvbGUiOiJTVFVERU5UIiwiaWF0IjoxNzcyNTcyNjM0LCJleHAiOjE3NzI2NTkwMzR9.hVP22ZgYVihf145-76tAZW1eQeCpjxqkKFj1R6bhcehG58rrkBP46J9mHlwf76YC
+
+
+### 15. user4 抢名额（应返回 No slots remaining）
+POST http://localhost:8080/booking/bookLua?userId=4&activityId=1
+Authorization: Bearer eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJ1c2VyMSIsInJvbGUiOiJTVFVERU5UIiwiaWF0IjoxNzcyNTcyNjM0LCJleHAiOjE3NzI2NTkwMzR9.hVP22ZgYVihf145-76tAZW1eQeCpjxqkKFj1R6bhcehG58rrkBP46J9mHlwf76YC
+
+
+### 16. 不存在的用户抢名额（应返回 User not found）
+POST http://localhost:8080/booking/bookLua?userId=9999&activityId=1
+Authorization: Bearer eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJ1c2VyMSIsInJvbGUiOiJTVFVERU5UIiwiaWF0IjoxNzcyNTcxNTc0LCJleHAiOjE3NzI2NTc5NzR9.zIEi6QnDBkxUkrqRIniZh_EGOqqfm_tjX9u2YaewlKhBERAlwSCDuDLdTfRm_hPG
+
+
+### 17. 无 Token 请求（应返回 403）
+POST http://localhost:8080/booking/bookLua?userId=1&activityId=1

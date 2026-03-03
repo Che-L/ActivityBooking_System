@@ -1,4 +1,8 @@
 package com.project.activitybooking.repository;
 
-public class ActivityRepository {
+import com.project.activitybooking.entity.Activity;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface ActivityRepository extends JpaRepository<Activity, Long> {
+
 }
